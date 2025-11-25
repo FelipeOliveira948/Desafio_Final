@@ -1,0 +1,67 @@
+name: Pipeline DevOps - CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    name: Build da Aplicação
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Instalar dependências
+        run: |
+          cd API-WEB/lab_api
+          pip install -r requirements.txt
+
+      - name: Construir imagem Docker
+        run: |
+          cd API-WEB/lab_api
+          docker build -t minha-api:latest .
+
+  tests:
+    name: Rodar Testes Unitários
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Instalar dependências
+        run: |
+          cd API-WEB/lab_api
+          pip install -r requirements.txt
+
+      - name: Executar testes unitários
+        run: |
+          cd API-WEB/lab_api
+          python -m unittest discover
+
+  deploy:
+    name: Deploy para a Nuvem
+    needs: tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Deploy automático para Render
+        run: echo "Deploy acionado! (Você configurará o Render manualmente)"
